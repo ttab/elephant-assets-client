@@ -50,6 +50,17 @@ func WithLogger(log *slog.Logger) ProviderOption {
 	}
 }
 
+// WithRefreshObserver registers a function that is called with the
+// outcome of every refresh attempt: nil on success, the error on
+// failure. Intended for metrics, so that an alert can fire when
+// refreshes start failing on a running instance before signing
+// degrades.
+func WithRefreshObserver(fn func(error)) ProviderOption {
+	return func(p *Provider) {
+		p.observer = fn
+	}
+}
+
 // Provider fetches and caches the signing key set and the rendition
 // variant configuration from the asset service's Keys RPC. Use Run to
 // keep them refreshed in the background, ActiveSigner to get a signer
@@ -59,6 +70,7 @@ type Provider struct {
 	client   assets.Keys
 	log      *slog.Logger
 	interval time.Duration
+	observer func(error)
 
 	mu       sync.RWMutex
 	set      signing.Set
@@ -86,8 +98,19 @@ func NewProvider(
 }
 
 // Refresh fetches the current key set and variant configuration and
-// replaces the cached state.
+// replaces the cached state. The refresh observer, when registered, is
+// notified of the outcome.
 func (p *Provider) Refresh(ctx context.Context) error {
+	err := p.refresh(ctx)
+
+	if p.observer != nil {
+		p.observer(err)
+	}
+
+	return err
+}
+
+func (p *Provider) refresh(ctx context.Context) error {
 	res, err := p.client.GetSigningKeys(ctx, &assets.GetSigningKeysRequest{})
 	if err != nil {
 		return fmt.Errorf("fetch signing keys: %w", err)
