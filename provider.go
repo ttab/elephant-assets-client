@@ -75,6 +75,7 @@ type Provider struct {
 	mu       sync.RWMutex
 	set      signing.Set
 	variants map[string]Variant
+	classes  map[string]Class
 }
 
 // NewProvider creates a provider talking to the asset service at
@@ -136,7 +137,7 @@ func (p *Provider) refresh(ctx context.Context) error {
 		})
 	}
 
-	variants, err := p.fetchVariants(ctx)
+	variants, classes, err := p.fetchVariants(ctx)
 	if err != nil {
 		return err
 	}
@@ -144,18 +145,19 @@ func (p *Provider) refresh(ctx context.Context) error {
 	p.mu.Lock()
 	p.set = set
 	p.variants = variants
+	p.classes = classes
 	p.mu.Unlock()
 
 	return nil
 }
 
-// fetchVariants loads the variant configuration. An asset service that
-// predates the GetVariants RPC yields an empty map rather than an error,
-// so that key fetching (and with it URL signing) keeps working against
-// older deployments.
+// fetchVariants loads the variant and class configuration. An asset
+// service that predates the GetVariants RPC yields empty maps rather
+// than an error, so that key fetching (and with it URL signing) keeps
+// working against older deployments.
 func (p *Provider) fetchVariants(
 	ctx context.Context,
-) (map[string]Variant, error) {
+) (map[string]Variant, map[string]Class, error) {
 	res, err := p.client.GetVariants(ctx, &assets.GetVariantsRequest{})
 
 	var twErr twirp.Error
@@ -164,11 +166,11 @@ func (p *Provider) fetchVariants(
 		p.log.WarnContext(ctx,
 			"asset service does not serve variants, no size hints available")
 
-		return map[string]Variant{}, nil
+		return map[string]Variant{}, map[string]Class{}, nil
 	}
 
 	if err != nil {
-		return nil, fmt.Errorf("fetch variants: %w", err)
+		return nil, nil, fmt.Errorf("fetch variants: %w", err)
 	}
 
 	variants := make(map[string]Variant, len(res.Variants))
@@ -186,7 +188,16 @@ func (p *Provider) fetchVariants(
 		}
 	}
 
-	return variants, nil
+	classes := make(map[string]Class, len(res.Classes))
+
+	for _, c := range res.Classes {
+		classes[c.Name] = Class{
+			Name:   c.Name,
+			Public: c.Public,
+		}
+	}
+
+	return variants, classes, nil
 }
 
 // Run fetches the key set and variant configuration and keeps them
@@ -268,6 +279,26 @@ func (p *Provider) Variant(name string) (Variant, bool) {
 	p.mu.RUnlock()
 
 	return v, ok
+}
+
+// Class returns the named rendition class, or false when it isn't
+// configured (or the configuration hasn't been fetched).
+func (p *Provider) Class(name string) (Class, bool) {
+	p.mu.RLock()
+	c, ok := p.classes[name]
+	p.mu.RUnlock()
+
+	return c, ok
+}
+
+// Rendition resolves a variant name — bare or class-suffixed
+// ({variant}-{class}) — against the fetched configuration. See
+// ResolveRendition.
+func (p *Provider) Rendition(name string) (Rendition, bool) {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+
+	return ResolveRendition(p.variants, p.classes, name)
 }
 
 // Variants returns the configured rendition variants.

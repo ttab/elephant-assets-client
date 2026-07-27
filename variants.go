@@ -2,6 +2,7 @@ package assetsclient
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -40,6 +41,77 @@ type Variant struct {
 	// suffix, e.g. "wm" makes {variant}-wm a public watermarked
 	// rendition.
 	Classes []string
+}
+
+// Class is a rendition class as configured in the asset service: a
+// modifier applied to a base variant via the {variant}-{class} suffix,
+// e.g. the wm class turning preview into preview-wm.
+type Class struct {
+	// Name of the class, used as the {variant}-{class} suffix.
+	Name string
+	// Public marks renditions carrying this class as public
+	// derivatives, reachable with non-expiring (exp=0) tokens signed
+	// with the public key.
+	Public bool
+}
+
+// Rendition is a resolved variant request: a base variant, optionally
+// with a class applied via the {variant}-{class} suffix.
+type Rendition struct {
+	// Variant is the resolved base variant. Class renditions share
+	// the base variant's kind and geometry.
+	Variant Variant
+	// Class is the applied class name, empty for a bare variant.
+	Class string
+	// Public reports whether the rendition is a public derivative:
+	// its base variant or its applied class is public. Public
+	// renditions are reachable with non-expiring exp=0 tokens signed
+	// with the public key; everything else needs an expiring
+	// delivery-key token.
+	Public bool
+}
+
+// ResolveRendition turns a requested variant name into a rendition,
+// mirroring the asset service's own resolution: a bare variant name
+// resolves directly, and a {variant}-{class} name — split at the last
+// hyphen, like the service does — applies the class when the base
+// variant lists it as available and the class is declared. Returns
+// false for unknown variants or classes the base variant doesn't offer.
+func ResolveRendition(
+	variants map[string]Variant, classes map[string]Class, name string,
+) (Rendition, bool) {
+	if v, ok := variants[name]; ok {
+		return Rendition{
+			Variant: v,
+			Public:  v.Public,
+		}, true
+	}
+
+	cut := strings.LastIndex(name, "-")
+	if cut <= 0 {
+		return Rendition{}, false
+	}
+
+	base, ok := variants[name[:cut]]
+	if !ok {
+		return Rendition{}, false
+	}
+
+	suffix := name[cut+1:]
+	if !slices.Contains(base.Classes, suffix) {
+		return Rendition{}, false
+	}
+
+	class, ok := classes[suffix]
+	if !ok {
+		return Rendition{}, false
+	}
+
+	return Rendition{
+		Variant: base,
+		Class:   suffix,
+		Public:  base.Public || class.Public,
+	}, true
 }
 
 // FitSize computes the pixel size of the variant rendition for an asset
