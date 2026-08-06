@@ -1,9 +1,9 @@
 module github.com/ttab/elephant-assets-client
 
-go 1.26.4
+go 1.26.5
 
 require (
-	github.com/ttab/elephant-public-api v0.0.2
+	github.com/ttab/elephant-public-api v0.0.5
 	github.com/twitchtv/twirp v8.1.3+incompatible
 )
 
