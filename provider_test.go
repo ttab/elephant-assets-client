@@ -11,7 +11,18 @@ import (
 	assetsclient "github.com/ttab/elephant-assets-client"
 	"github.com/ttab/elephant-assets-client/signing"
 	"github.com/ttab/elephant-public-api/assets"
+	"github.com/ttab/elephant-public-api/assets/assetsconnect"
 )
+
+// newKeysServer mounts svc as a Connect handler on its own test server.
+func newKeysServer(svc assets.Keys) *httptest.Server {
+	path, handler := assetsconnect.NewKeysServiceHandler(svc)
+
+	mux := http.NewServeMux()
+	mux.Handle(path, handler)
+
+	return httptest.NewServer(mux)
+}
 
 // keysService is a static Keys RPC implementation.
 type keysService struct {
@@ -81,7 +92,7 @@ func TestKeyProviderRefresh(t *testing.T) {
 		},
 	}
 
-	server := httptest.NewServer(assets.NewKeysServer(&service))
+	server := newKeysServer(&service)
 	defer server.Close()
 
 	provider := assetsclient.NewProvider(server.URL, http.DefaultClient)
@@ -222,7 +233,7 @@ func TestKeyProviderBadSecret(t *testing.T) {
 		},
 	}
 
-	server := httptest.NewServer(assets.NewKeysServer(&service))
+	server := newKeysServer(&service)
 	defer server.Close()
 
 	provider := assetsclient.NewProvider(server.URL, http.DefaultClient)
@@ -230,5 +241,55 @@ func TestKeyProviderBadSecret(t *testing.T) {
 	err := provider.Refresh(t.Context())
 	if err == nil {
 		t.Fatal("expected a decode error")
+	}
+}
+
+// TestKeyProviderWithoutVariants covers an asset service that predates the
+// GetVariants RPC: the method is not mounted, the mux answers 404, and the
+// Connect client reads that as unimplemented. Key fetching, and with it URL
+// signing, has to keep working.
+func TestKeyProviderWithoutVariants(t *testing.T) {
+	secret := make([]byte, 32)
+	for i := range secret {
+		secret[i] = byte(i)
+	}
+
+	service := keysService{
+		keys: []*assets.SigningKey{
+			{
+				Kid: "2026a", Secret: hex.EncodeToString(secret),
+				NotBefore: 1700000000, NotAfter: 2000000000,
+				Use: "delivery",
+			},
+		},
+	}
+
+	path, handler := assetsconnect.NewKeysServiceHandler(&service)
+
+	mux := http.NewServeMux()
+
+	// Mount only GetSigningKeys, so that GetVariants falls through to the
+	// mux's own 404.
+	mux.Handle(path+"GetSigningKeys", handler)
+
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	provider := assetsclient.NewProvider(server.URL, http.DefaultClient)
+
+	err := provider.Refresh(t.Context())
+	if err != nil {
+		t.Fatalf("refresh: %v", err)
+	}
+
+	_, ok := provider.ActiveSigner(
+		time.Unix(1800000000, 0), signing.KeyUseDelivery)
+	if !ok {
+		t.Fatal("expected an active delivery signer")
+	}
+
+	_, ok = provider.Variant("thumbnail")
+	if ok {
+		t.Error("expected no variant configuration without GetVariants")
 	}
 }

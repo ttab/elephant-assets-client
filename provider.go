@@ -11,7 +11,6 @@ package assetsclient
 import (
 	"context"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
@@ -19,9 +18,11 @@ import (
 	"sync"
 	"time"
 
+	"connectrpc.com/connect"
 	"github.com/ttab/elephant-assets-client/signing"
 	"github.com/ttab/elephant-public-api/assets"
-	"github.com/twitchtv/twirp"
+	"github.com/ttab/elephant-public-api/assets/assetsconnect"
+	"github.com/ttab/elephantine/rpc"
 )
 
 // ScopeKeysRead is the access token scope that grants the key and
@@ -79,14 +80,15 @@ type Provider struct {
 }
 
 // NewProvider creates a provider talking to the asset service at
-// endpoint. The HTTP client must authenticate the requests (normal
-// client credentials with the "asset_keys_read" scope), e.g. an
+// endpoint, which is the base URL of the server and not a per-service
+// path. The HTTP client must authenticate the requests (normal client
+// credentials with the "asset_keys_read" scope), e.g. an
 // oauth2.NewClient wrapping a client credentials token source.
 func NewProvider(
 	endpoint string, client *http.Client, opts ...ProviderOption,
 ) *Provider {
 	p := Provider{
-		client:   assets.NewKeysProtobufClient(endpoint, client),
+		client:   assetsconnect.NewKeysServiceClient(client, endpoint),
 		log:      slog.New(slog.DiscardHandler),
 		interval: DefaultRefreshInterval,
 	}
@@ -160,9 +162,7 @@ func (p *Provider) fetchVariants(
 ) (map[string]Variant, map[string]Class, error) {
 	res, err := p.client.GetVariants(ctx, &assets.GetVariantsRequest{})
 
-	var twErr twirp.Error
-
-	if errors.As(err, &twErr) && twErr.Code() == twirp.BadRoute {
+	if rpc.IsCode(err, connect.CodeUnimplemented) {
 		p.log.WarnContext(ctx,
 			"asset service does not serve variants, no size hints available")
 
