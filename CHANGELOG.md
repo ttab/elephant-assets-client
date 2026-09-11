@@ -1,0 +1,21 @@
+# Changelog
+
+Everything from v0.7.0 onwards is documented here. The entries are derived
+from the release tags; earlier releases are only in the tags themselves.
+
+## [v0.7.0] - 2026-09-11
+
+**Breaking:** `signing.Set.VerificationKeys` is gone. It had no callers, and
+it was the wrong thing to reach for: it applied one retention to every key,
+while the key authority applies a per-use horizon, so a caller would have kept
+publishing public keys past the close of their window. Use
+`keys.VerificationKeys(set, now, policy)` from
+[elephant-assets-keys](https://github.com/ttab/elephant-assets-keys) instead.
+
+Changes:
+
+- `CONTEXT.md` is the module's glossary: the parts of a token, the key types
+  declared here, and which words belong to the asset service or to the key
+  authority rather than to this module.
+- CI checks that every relative link and heading anchor in the documentation
+  resolves, through `mage docs:links`.

@@ -44,6 +44,8 @@ github.com/julienschmidt/httprouter v1.3.0 h1:U0609e9tgbseu3rBINet9P48AI/D3oJs4d
 github.com/julienschmidt/httprouter v1.3.0/go.mod h1:JR6WtHb+2LUe8TCKY3cZOxFyyO8IZAc4RVcycCCAKdM=
 github.com/kylelemons/godebug v1.1.0 h1:RPNrshWIDI6G2gRW9EHilWtl7Z6Sb1BR0xunSBf0SNc=
 github.com/kylelemons/godebug v1.1.0/go.mod h1:9/0rRGxNHcop5bhtWyNeEfOS8JIWk580+fNqagV/RAw=
+github.com/magefile/mage v1.17.2 h1:fyXVu1eadI8Ap1HCCNgEhJ5McIWiYhLR8uol64ZZc40=
+github.com/magefile/mage v1.17.2/go.mod h1:Yj51kqllmsgFpvvSzgrZPK9WtluG3kUhFaBUVLo4feA=
 github.com/mitchellh/go-homedir v1.1.0 h1:lukF9ziXFxDFPkA1vsr5zpc1XuPDn/wFntq5mG+4E0Y=
 github.com/mitchellh/go-homedir v1.1.0/go.mod h1:SfyaCUpYCn1Vlf4IUYiD9fPX4A5wJrkLzIz1N1q0pr0=
 github.com/mitchellh/mapstructure v1.5.0 h1:jeMsZIYE/09sWLaz43PL7Gy6RuMjD2eJVyuac5Z2hdY=
@@ -68,6 +70,8 @@ github.com/ttab/elephant-public-api v0.1.0 h1:l82/bkqUnHQHCvG+IGjhf4V4dBJJHh12Al
 github.com/ttab/elephant-public-api v0.1.0/go.mod h1:cBB+m/eJaxuTtJ3Tivp6z6XGiMyKY4s6OOD1BY5OXL0=
 github.com/ttab/elephantine v0.29.0 h1:+bA/Dt5U0cwxre4XKvgEoWDoTxSBVhvsxk7tpTDXtyU=
 github.com/ttab/elephantine v0.29.0/go.mod h1:m+Gv8QqejxkWBf99lISQxV6T8yf1OREaUSTRWLcwGkU=
+github.com/ttab/mage v0.13.1 h1:l9AtgVG77bstQ9zoSxI9dKvaMJ/CuJJjtR0Se+tOdZU=
+github.com/ttab/mage v0.13.1/go.mod h1:vAkhHW8T0ueZoJ5PLRLjfhrCT8nY8rq4c5lBbwEpRlM=
 github.com/twitchtv/twirp v8.1.3+incompatible h1:+F4TdErPgSUbMZMwp13Q/KgDVuI7HJXP61mNV3/7iuU=
 github.com/twitchtv/twirp v8.1.3+incompatible/go.mod h1:RRJoFSAmTEh2weEqWtpPE3vFK5YBhA6bqp2l1kfCC5A=
 github.com/urfave/cli/v3 v3.11.0 h1:P/euJp99kb9p0tlVY+iYTLYYTAQlfl0hR2gUO1Img1Q=

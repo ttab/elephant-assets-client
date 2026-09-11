@@ -19,6 +19,10 @@ domain structure. The asset path always sits at the root of the host:
 the base URL is just scheme, host, and optional port, and only the
 `/v1/…` path is part of the signed contract.
 
+[`CONTEXT.md`](CONTEXT.md) is the glossary: the parts of a token, the
+key types this module declares, and which words belong to the asset
+service or to the key authority rather than here.
+
 ## Packages
 
 - `signing` — the token scheme itself: canonical string, MAC, `Signer`,

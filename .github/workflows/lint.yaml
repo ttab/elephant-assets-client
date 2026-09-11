@@ -21,3 +21,8 @@ jobs:
         with:
           version: v2.12
           args: --timeout=4m
+
+      # The documents link to each other by heading, so a renamed heading
+      # breaks a link silently.
+      - name: Check documentation links
+        run: go tool mage docs:links
