@@ -20,8 +20,8 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/ttab/elephant-assets-client/signing"
-	"github.com/ttab/elephant-public-api/assets"
-	"github.com/ttab/elephant-public-api/assets/assetsconnect"
+	assetsv1 "github.com/ttab/elephant-public-api/elephant/assets/v1"
+	"github.com/ttab/elephant-public-api/elephant/assets/v1/assetsv1connect"
 	"github.com/ttab/elephantine/rpc"
 )
 
@@ -68,7 +68,7 @@ func WithRefreshObserver(fn func(error)) ProviderOption {
 // for the key that is currently active, and Variant to look up variant
 // geometry.
 type Provider struct {
-	client   assets.Keys
+	client   assetsv1connect.KeysServiceClient
 	log      *slog.Logger
 	interval time.Duration
 	observer func(error)
@@ -88,7 +88,7 @@ func NewProvider(
 	endpoint string, client *http.Client, opts ...ProviderOption,
 ) *Provider {
 	p := Provider{
-		client:   assetsconnect.NewKeysServiceClient(client, endpoint),
+		client:   assetsv1connect.NewKeysServiceClient(client, endpoint),
 		log:      slog.New(slog.DiscardHandler),
 		interval: DefaultRefreshInterval,
 	}
@@ -114,16 +114,17 @@ func (p *Provider) Refresh(ctx context.Context) error {
 }
 
 func (p *Provider) refresh(ctx context.Context) error {
-	res, err := p.client.GetSigningKeys(ctx, &assets.GetSigningKeysRequest{})
+	res, err := p.client.GetSigningKeys(ctx,
+		connect.NewRequest(&assetsv1.GetSigningKeysRequest{}))
 	if err != nil {
 		return fmt.Errorf("fetch signing keys: %w", err)
 	}
 
 	set := signing.Set{
-		Keys: make([]signing.Key, 0, len(res.Keys)),
+		Keys: make([]signing.Key, 0, len(res.Msg.Keys)),
 	}
 
-	for _, k := range res.Keys {
+	for _, k := range res.Msg.Keys {
 		secret, err := hex.DecodeString(k.Secret)
 		if err != nil {
 			return fmt.Errorf("decode secret of key %q: %w",
@@ -160,7 +161,8 @@ func (p *Provider) refresh(ctx context.Context) error {
 func (p *Provider) fetchVariants(
 	ctx context.Context,
 ) (map[string]Variant, map[string]Class, error) {
-	res, err := p.client.GetVariants(ctx, &assets.GetVariantsRequest{})
+	res, err := p.client.GetVariants(ctx,
+		connect.NewRequest(&assetsv1.GetVariantsRequest{}))
 
 	if rpc.IsCode(err, connect.CodeUnimplemented) {
 		p.log.WarnContext(ctx,
@@ -173,9 +175,9 @@ func (p *Provider) fetchVariants(
 		return nil, nil, fmt.Errorf("fetch variants: %w", err)
 	}
 
-	variants := make(map[string]Variant, len(res.Variants))
+	variants := make(map[string]Variant, len(res.Msg.Variants))
 
-	for _, v := range res.Variants {
+	for _, v := range res.Msg.Variants {
 		variants[v.Name] = Variant{
 			Name:    v.Name,
 			Kind:    v.Kind,
@@ -188,9 +190,9 @@ func (p *Provider) fetchVariants(
 		}
 	}
 
-	classes := make(map[string]Class, len(res.Classes))
+	classes := make(map[string]Class, len(res.Msg.Classes))
 
-	for _, c := range res.Classes {
+	for _, c := range res.Msg.Classes {
 		classes[c.Name] = Class{
 			Name:   c.Name,
 			Public: c.Public,

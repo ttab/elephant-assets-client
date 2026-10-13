@@ -8,15 +8,16 @@ import (
 	"testing"
 	"time"
 
+	"connectrpc.com/connect"
 	assetsclient "github.com/ttab/elephant-assets-client"
 	"github.com/ttab/elephant-assets-client/signing"
-	"github.com/ttab/elephant-public-api/assets"
-	"github.com/ttab/elephant-public-api/assets/assetsconnect"
+	assetsv1 "github.com/ttab/elephant-public-api/elephant/assets/v1"
+	"github.com/ttab/elephant-public-api/elephant/assets/v1/assetsv1connect"
 )
 
 // newKeysServer mounts svc as a Connect handler on its own test server.
-func newKeysServer(svc assets.Keys) *httptest.Server {
-	path, handler := assetsconnect.NewKeysServiceHandler(svc)
+func newKeysServer(svc assetsv1connect.KeysServiceHandler) *httptest.Server {
+	path, handler := assetsv1connect.NewKeysServiceHandler(svc)
 
 	mux := http.NewServeMux()
 	mux.Handle(path, handler)
@@ -24,28 +25,32 @@ func newKeysServer(svc assets.Keys) *httptest.Server {
 	return httptest.NewServer(mux)
 }
 
-// keysService is a static Keys RPC implementation.
+// keysService is a static KeysService implementation.
 type keysService struct {
-	keys     []*assets.SigningKey
-	variants []*assets.Variant
+	keys     []*assetsv1.SigningKey
+	variants []*assetsv1.Variant
 }
 
 func (s *keysService) GetSigningKeys(
-	_ context.Context, _ *assets.GetSigningKeysRequest,
-) (*assets.GetSigningKeysResponse, error) {
-	return &assets.GetSigningKeysResponse{Keys: s.keys}, nil
+	_ context.Context, _ *connect.Request[assetsv1.GetSigningKeysRequest],
+) (*connect.Response[assetsv1.GetSigningKeysResponse], error) {
+	return connect.NewResponse(&assetsv1.GetSigningKeysResponse{
+		Keys: s.keys,
+	}), nil
 }
 
 func (s *keysService) GetVariants(
-	_ context.Context, _ *assets.GetVariantsRequest,
-) (*assets.GetVariantsResponse, error) {
-	return &assets.GetVariantsResponse{Variants: s.variants}, nil
+	_ context.Context, _ *connect.Request[assetsv1.GetVariantsRequest],
+) (*connect.Response[assetsv1.GetVariantsResponse], error) {
+	return connect.NewResponse(&assetsv1.GetVariantsResponse{
+		Variants: s.variants,
+	}), nil
 }
 
 func (s *keysService) SignURL(
-	_ context.Context, _ *assets.SignURLRequest,
-) (*assets.SignURLResponse, error) {
-	return nil, nil //nolint:nilnil // unused debugging RPC, satisfies assets.Keys
+	_ context.Context, _ *connect.Request[assetsv1.SignURLRequest],
+) (*connect.Response[assetsv1.SignURLResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, nil)
 }
 
 func TestKeyProviderRefresh(t *testing.T) {
@@ -57,7 +62,7 @@ func TestKeyProviderRefresh(t *testing.T) {
 	}
 
 	service := keysService{
-		keys: []*assets.SigningKey{
+		keys: []*assetsv1.SigningKey{
 			{
 				Kid:       "2026a",
 				Secret:    hex.EncodeToString(secret),
@@ -80,7 +85,7 @@ func TestKeyProviderRefresh(t *testing.T) {
 				Use:       "public",
 			},
 		},
-		variants: []*assets.Variant{
+		variants: []*assetsv1.Variant{
 			{
 				Name: "preview", Kind: "image", Max: 800,
 				Fit: "inside", Classes: []string{"web"},
@@ -228,7 +233,7 @@ func TestSelectorSize(t *testing.T) {
 
 func TestKeyProviderBadSecret(t *testing.T) {
 	service := keysService{
-		keys: []*assets.SigningKey{
+		keys: []*assetsv1.SigningKey{
 			{Kid: "2026a", Secret: "not-hex", Use: "delivery"},
 		},
 	}
@@ -255,7 +260,7 @@ func TestKeyProviderWithoutVariants(t *testing.T) {
 	}
 
 	service := keysService{
-		keys: []*assets.SigningKey{
+		keys: []*assetsv1.SigningKey{
 			{
 				Kid: "2026a", Secret: hex.EncodeToString(secret),
 				NotBefore: 1700000000, NotAfter: 2000000000,
@@ -264,7 +269,7 @@ func TestKeyProviderWithoutVariants(t *testing.T) {
 		},
 	}
 
-	path, handler := assetsconnect.NewKeysServiceHandler(&service)
+	path, handler := assetsv1connect.NewKeysServiceHandler(&service)
 
 	mux := http.NewServeMux()
 

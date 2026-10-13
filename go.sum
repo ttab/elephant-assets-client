@@ -66,12 +66,12 @@ github.com/ryanuber/go-glob v1.0.0 h1:iQh3xXAumdQ+4Ufa5b25cRpC5TYKlno6hsv6Cb3pkB
 github.com/ryanuber/go-glob v1.0.0/go.mod h1:807d1WSdnB0XRJzKNil9Om6lcp/3a0v4qIHxIXzX/Yc=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-github.com/ttab/elephant-public-api v0.1.0 h1:l82/bkqUnHQHCvG+IGjhf4V4dBJJHh12AlHaNVHjirQ=
-github.com/ttab/elephant-public-api v0.1.0/go.mod h1:cBB+m/eJaxuTtJ3Tivp6z6XGiMyKY4s6OOD1BY5OXL0=
+github.com/ttab/elephant-public-api v0.2.0-pre1 h1:TKv3/bm36aa5lz4qHCTQugZ7xTt6b14ph9ck5a18Gj8=
+github.com/ttab/elephant-public-api v0.2.0-pre1/go.mod h1:OJeufLnHohZbP/bGCh1VGnZGN15lVE/vpVg4iejg8lc=
 github.com/ttab/elephantine v0.29.0 h1:+bA/Dt5U0cwxre4XKvgEoWDoTxSBVhvsxk7tpTDXtyU=
 github.com/ttab/elephantine v0.29.0/go.mod h1:m+Gv8QqejxkWBf99lISQxV6T8yf1OREaUSTRWLcwGkU=
-github.com/ttab/mage v0.13.1 h1:l9AtgVG77bstQ9zoSxI9dKvaMJ/CuJJjtR0Se+tOdZU=
-github.com/ttab/mage v0.13.1/go.mod h1:vAkhHW8T0ueZoJ5PLRLjfhrCT8nY8rq4c5lBbwEpRlM=
+github.com/ttab/mage v0.15.0 h1:f3tjDMumYg2gpLmWWNONin2bGX2cai/9O5q7WAmcDX0=
+github.com/ttab/mage v0.15.0/go.mod h1:vAkhHW8T0ueZoJ5PLRLjfhrCT8nY8rq4c5lBbwEpRlM=
 github.com/twitchtv/twirp v8.1.3+incompatible h1:+F4TdErPgSUbMZMwp13Q/KgDVuI7HJXP61mNV3/7iuU=
 github.com/twitchtv/twirp v8.1.3+incompatible/go.mod h1:RRJoFSAmTEh2weEqWtpPE3vFK5YBhA6bqp2l1kfCC5A=
 github.com/urfave/cli/v3 v3.11.0 h1:P/euJp99kb9p0tlVY+iYTLYYTAQlfl0hR2gUO1Img1Q=

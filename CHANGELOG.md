@@ -3,6 +3,17 @@
 Everything from v0.7.0 onwards is documented here. The entries are derived
 from the release tags; earlier releases are only in the tags themselves.
 
+## [v0.8.0] - Unreleased
+
+**Breaking:** the Keys client speaks the versioned procedure paths of
+elephant-public-api v0.2.0, `/elephant.assets.v1.KeysService/GetSigningKeys`
+and `/elephant.assets.v1.KeysService/GetVariants`, instead of
+`/elephant.assets.Keys/...`. A `Provider` can only refresh against an asset
+service that serves the new paths, so deploy that asset service first. The
+module now requires elephant-public-api v0.2.0, whose `assets` package has
+moved to `elephant/assets/v1`; a consumer that imports the old package has to
+move with it. `NewProvider` and the rest of this module's API are unchanged.
+
 ## [v0.7.0] - 2026-09-11
 
 **Breaking:** `signing.Set.VerificationKeys` is gone. It had no callers, and
