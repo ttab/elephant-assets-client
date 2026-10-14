@@ -3,7 +3,7 @@
 Everything from v0.7.0 onwards is documented here. The entries are derived
 from the release tags; earlier releases are only in the tags themselves.
 
-## [v0.8.0] - Unreleased
+## [v0.8.0] - 2026-10-14
 
 **Breaking:** the Keys client speaks the versioned procedure paths of
 elephant-public-api v0.2.0, `/elephant.assets.v1.KeysService/GetSigningKeys`

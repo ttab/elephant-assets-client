@@ -4,7 +4,7 @@ go 1.27.1
 
 require (
 	connectrpc.com/connect v1.20.0
-	github.com/ttab/elephant-public-api v0.2.0-pre1
+	github.com/ttab/elephant-public-api v0.2.0
 	github.com/ttab/elephantine v0.29.0
 	github.com/ttab/mage v0.15.0
 )
