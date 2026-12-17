@@ -50,7 +50,7 @@ func (s *keysService) GetVariants(
 func (s *keysService) SignURL(
 	_ context.Context, _ *connect.Request[assetsv1.SignURLRequest],
 ) (*connect.Response[assetsv1.SignURLResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, nil)
+	return nil, connect.NewError(connect.CodeUnimplemented, nil) //nolint:wrapcheck
 }
 
 func TestKeyProviderRefresh(t *testing.T) {
