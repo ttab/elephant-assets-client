@@ -3,10 +3,10 @@
 Everything from v0.7.0 onwards is documented here. The entries are derived
 from the release tags; earlier releases are only in the tags themselves.
 
-## [v0.8.1] - Unreleased
+## [v0.8.1] - 2026-12-17
 
 - Dependency upgrades: connect to v1.21.1, elephant-public-api to v0.5.1,
-  elephantine to v0.34.0 and mage to v0.17.1.
+  elephantine to v0.34.1 and mage to v0.17.2. (#1)
 
 ## [v0.8.0] - 2026-10-14
 
