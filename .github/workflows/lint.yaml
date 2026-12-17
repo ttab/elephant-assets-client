@@ -19,7 +19,7 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.12
+          version: v2.16
           args: --timeout=4m
 
       # The documents link to each other by heading, so a renamed heading
